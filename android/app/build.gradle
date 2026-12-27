@@ -1,0 +1,22 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'my.muslimtool'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'io.github.syaifularis.muslimtool'
+        minSdk 26
+        targetSdk 35
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1') as Integer)
+        versionName "1.0.${System.getenv('GITHUB_RUN_NUMBER') ?: '0'}"
+    }
+    signingConfigs {
+        rasmi {
+            def f = System.getenv('KEYSTORE_FILE')
+            if (f) { storeFile file(f); storeType 'PKCS12'; storePassword System.getenv('KEYSTORE_PASS'); keyAlias 'muslimtool'; keyPassword System.getenv('KEYSTORE_PASS') }
+        }
+    }
+    buildTypes { release { minifyEnabled false; signingConfig System.getenv('KEYSTORE_FILE') ? signingConfigs.rasmi : signingConfigs.debug } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { abortOnError false; checkReleaseBuilds false }
+}
+dependencies { implementation 'androidx.core:core:1.15.0' }

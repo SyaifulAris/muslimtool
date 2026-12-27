@@ -1,0 +1,30 @@
+name: Bina APK
+on:
+  push: { branches: [main], paths: ['android/**', '.github/workflows/apk.yml'] }
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - name: Bina
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+        run: |
+          mkdir -p android/app/src/main/res/drawable-nodpi
+          cp site/icons/android-fg.png android/app/src/main/res/drawable-nodpi/ic_fg.png
+          if [ -n "$KEYSTORE_B64" ]; then echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/k.p12"; export KEYSTORE_FILE="$RUNNER_TEMP/k.p12"; fi
+          cd android && gradle assembleRelease --no-daemon -q
+          cp app/build/outputs/apk/release/app-release.apk ../MuslimTool.apk
+          B=$(ls -d $ANDROID_HOME/build-tools/* | tail -1)
+          $B/apksigner verify --print-certs ../MuslimTool.apk | head -3
+          $B/aapt2 dump badging ../MuslimTool.apk | head -5
+      - name: Keluaran
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release create "v1.0.$GITHUB_RUN_NUMBER" MuslimTool.apk --title "Muslim Tool 1.0.$GITHUB_RUN_NUMBER" --notes "APK Android dengan peringatan waktu solat dan widget. iPhone dan Windows - buka https://syaifularis.github.io/muslimtool/"
