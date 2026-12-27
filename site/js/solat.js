@@ -1,5 +1,6 @@
 import { $, $$, esc, icon, jam, baki, tarikh, hijriTeks, isoAdd, store, sheet, toast, BULAN, pad, simpanFail, isoDow, HARI } from './util.js';
 import * as W from './waktu.js';
+import * as M from './muka.js';
 import { titik, TOWNS } from './towns.js';
 
 const LANGIT = { malam: ['#0a1433', '#26346a'], subuh: ['#232a63', '#a4576f'], syuruk: ['#1b5c9c', '#4a90c2'], zohor: ['#0f569b', '#3583bf'], asar: ['#234f85', '#a8682b'], maghrib: ['#2f2461', '#b04a3c'], isyak: ['#0a1433', '#26346a'] };
@@ -8,7 +9,7 @@ let papar = null, timer;
 export function warnaLangit(s) { const awal = s.sec / 60 < (s.hari.waktu.subuh ?? 0); return LANGIT[awal ? 'malam' : s.sekarang]; }
 
 function lengkung(s, l) {
-  const { lat, lon } = W.koordinat(l), tz = W.zonMasa(l), W0 = Math.max(300, Math.min(724, innerWidth - 36 - (innerWidth >= 960 ? 220 : 0))), H = 200, t0 = W.epoch(s.iso, 0, tz);
+  const { lat, lon } = W.koordinat(l), tz = W.zonMasa(l), W0 = Math.max(300, Math.min(660, innerWidth - 60 - (innerWidth >= 960 ? 220 : 0))), H = 200, t0 = W.epoch(s.iso, 0, tz);
   const alt = (m) => W.matahari(t0 + m * 6e4, lat, lon).alt, X = (m) => (m / 1440) * W0;
   const pts = []; for (let m = 0; m <= 1440; m += 15) pts.push([m, alt(m)]);
   const max = Math.max(...pts.map((p) => p[1]), 20), min = Math.min(...pts.map((p) => p[1]), -20);
@@ -29,27 +30,24 @@ function lengkung(s, l) {
 
 export function render(root) {
   const l = W.lokasi(), s = W.status(l), iso = papar || s.iso, h = W.hari(iso, l), z = l.mod === 'zon' ? W.zonInfo(l.zon) : null;
-  const [a, b] = warnaLangit(s), t = jam(s.nextMin).split(' '), on = store.get('notif', {});
+  const [a, b] = warnaLangit(s), on = store.get('notif', {});
   const esok = W.hari(isoAdd(iso, 1), l).waktu.subuh, malam = h.waktu.maghrib != null && esok != null ? h.waktu.maghrib + ((esok + 1440 - h.waktu.maghrib) * 2) / 3 : null;
-  $('meta[name=theme-color]').content = a;
+  $('meta[name=theme-color]').content = '#0b1c33';
   root.innerHTML = `
-<div class="sky" style="--a:${a};--b:${b}"><div class="sky-in">
-  <div class="sky-top"><button class="sky-loc" data-loc>${icon(l.auto ? 'gps' : 'pin')}<span>${esc(l.nama || z?.daerah)}<small class="sm">${z ? `${z.kod}, ${esc(z.negeri)}` : esc(s.hari.sumber)}</small></span></button>
-  <button class="icon-btn" data-notif aria-label="Peringatan waktu solat">${icon(on.on ? 'bell' : 'bell-off')}</button></div>
-  <p class="sky-next">${W.NAMA[s.next]}${s.nextIso !== s.iso ? ' esok' : ''}</p>
-  <h1 class="sky-time">${t[0]}${t[1] ? `<small>${t[1]}</small>` : ''}</h1>
-  <p class="sky-left"><span id="baki">${baki(s.baki)}</span> lagi</p>
-  ${lengkung(s, l)}
-</div></div>
+${M.atas(s, l, z, tarikh(s.iso), hijriTeks(s.hari.hijri), on.on)}
 <div class="wrap">
   ${l.lalai ? `<div class="note" style="margin-bottom:18px"><p>Waktu ini untuk Kuala Lumpur. Tetapkan lokasi anda dahulu.</p><p style="margin-top:10px"><button class="btn" data-gps>${icon('gps')}Kesan lokasi saya</button></p></div>` : ''}
   ${l.mod === 'zon' && !h.rasmi ? '<p class="note warn" style="margin-bottom:18px">Jadual rasmi JAKIM bagi tarikh ini belum tersedia. Waktu di bawah ialah anggaran dan boleh berbeza beberapa minit.</p>' : ''}
+  ${M.pintasan()}
+  <article class="dalil" id="dalil"></article>
+  <h2 class="gap">Waktu solat</h2>
+  ${iso === s.iso ? `<div class="sky" style="--a:${a};--b:${b}">${lengkung(s, l)}</div>` : ''}
   <div class="datebar"><button class="icon-btn" data-d="-1" aria-label="Hari sebelumnya">${icon('left')}</button><button class="g" data-d="0">${tarikh(iso)}<small>${hijriTeks(h.hijri)}</small></button><button class="icon-btn" data-d="1" aria-label="Hari berikutnya">${icon('right')}</button></div>
   <div class="tlist">${W.URUTAN.map((k) => {
     const f = W.FARDU.includes(k), aktif = on.on && on[k] !== false;
-    return `<div class="trow ${f ? '' : 'minor'} ${iso === s.nextIso && k === s.next ? 'next' : ''}"><span class="n">${W.NAMA[k]}</span><span class="t">${jam(h.waktu[k])}</span>${f ? `<button class="icon-btn ${aktif ? 'on' : ''}" data-n="${k}" aria-pressed="${!!aktif}" aria-label="Peringatan ${W.NAMA[k]}">${icon(aktif ? 'bell' : 'bell-off')}</button>` : ''}</div>`;
+    return `<div class="trow ${f ? '' : 'minor'} ${iso === s.nextIso && k === s.next ? 'next' : ''}">${M.duo(k)}<span class="n">${W.NAMA[k]}</span><span class="t">${jam(h.waktu[k])}</span>${f ? `<button class="icon-btn ${aktif ? 'on' : ''}" data-n="${k}" aria-pressed="${!!aktif}" aria-label="Peringatan ${W.NAMA[k]}">${icon(aktif ? 'bell' : 'bell-off')}</button>` : ''}</div>`;
   }).join('')}
-  ${malam != null ? `<div class="trow minor"><span class="n">Sepertiga malam terakhir</span><span class="t">${jam(Math.round(malam))}</span></div>` : ''}</div>
+  ${malam != null ? `<div class="trow minor">${M.duo('malam')}<span class="n">Sepertiga malam terakhir</span><span class="t">${jam(Math.round(malam))}</span></div>` : ''}</div>
   <p class="mut sm" style="margin-top:14px">Sumber: ${esc(h.sumber)}.</p>
   <div class="gap"><a class="row" href="#lagi/jadual">${icon('table')}<span class="g"><b>Jadual sebulan</b></span>${icon('right')}</a>
   <a class="row" href="#lagi/kalendar">${icon('cal')}<span class="g"><b>Kalendar Hijrah</b></span>${icon('right')}</a>
@@ -65,11 +63,17 @@ export function render(root) {
     if (!n.on) { if (!(await izinNotif())) return; W.FARDU.forEach((f) => { n[f] = f === k; }); n.on = true; } else n[k] = n[k] === false;
     store.set('notif', n); jadualkan(); render(root); toast(n[k] !== false ? `Peringatan ${W.NAMA[k]} dihidupkan` : `Peringatan ${W.NAMA[k]} dimatikan`);
   }; });
-  clearInterval(timer);
-  timer = setInterval(() => {
-    const el = $('#baki'); if (!el) { clearInterval(timer); return; }
-    const n = W.status(l); if (n.next !== s.next || n.iso !== s.iso || Math.floor(n.sec / 300) !== Math.floor(s.sec / 300)) { const y = scrollY; render(root); scrollTo(0, y); } else el.textContent = baki(n.baki);
-  }, 1000);
+  M.dalil($('#dalil', root), s.iso);
+  $('[data-jam]', root).onclick = () => { store.set('jamAnalog', !store.get('jamAnalog', false)); const y = scrollY; render(root); scrollTo(0, y); };
+  clearTimeout(timer);
+  const tik = () => {
+    const el = $('#baki'); if (!el || !root.isConnected) return;
+    const n = W.status(l);
+    if (n.next !== s.next || n.iso !== s.iso || Math.floor(n.sec / 300) !== Math.floor(s.sec / 300)) { const y = scrollY; render(root); scrollTo(0, y); return; }
+    el.textContent = baki(n.baki); M.detik(root, n.sec);
+    timer = setTimeout(tik, 1005 - (Date.now() % 1000));
+  };
+  tik();
 }
 
 export async function kesan(btn, done) {

@@ -8,6 +8,7 @@ Aplikasi harian Muslim untuk **iPhone, Windows dan Android** — percuma, tanpa 
 
 | Bahagian | Apa yang ada |
 |---|---|
+| Muka depan | Jam sebenar (digital atau analog), gambar masjid mengikut waktu solat, ayat al-Quran dan hadis pilihan dengan terjemahan |
 | Waktu solat | Jadual rasmi JAKIM e-Solat untuk 60 zon, disimpan dalam aplikasi supaya boleh dibaca tanpa internet; kira detik ke waktu berikut; jadual bulanan; waktu dhuha dan sepertiga malam |
 | Luar negara | Cari mana-mana bandar; waktu dikira pada peranti mengikut kaedah rantau (pustaka adhan) |
 | Peringatan | Fail kalendar (.ics) dengan penggera untuk iPhone, Windows dan Android; notifikasi asli dan widget dalam APK Android |
@@ -29,6 +30,7 @@ Aplikasi harian Muslim untuk **iPhone, Windows dan Android** — percuma, tanpa 
 - Teks al-Quran: [Tanzil](https://tanzil.net) (Uthmani), CC BY 3.0, tanpa sebarang pindaan.
 - Terjemahan: Abdullah Muhammad Basmeih, [QuranEnc.com](https://quranenc.com/en/browse/malay_basumayyah) v1.0.0.
 - Audio: [EveryAyah](https://everyayah.com). Azan: [AlAdhan](https://aladhan.com). Carian bandar: [Open-Meteo](https://open-meteo.com).
+- Gambar: Wikimedia Commons (CC0, CC BY, CC BY-SA); kredit penuh dalam *Lagi → Tentang*. Hadis: Hadis 40 Imam al-Nawawi, terjemahan menunggu semakan.
 - Pustaka: adhan (MIT), geomagnetism (Apache-2.0), PDF.js (Apache-2.0), fon Amiri Quran dan Plus Jakarta Sans (OFL).
 
 Idea asal: [ihsanmyhealth-art/muslimtool](https://github.com/ihsanmyhealth-art/muslimtool). Aplikasi ini ditulis semula sepenuhnya; tiada kod asal disalin.

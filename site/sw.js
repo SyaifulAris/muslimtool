@@ -1,5 +1,5 @@
 const V = 'mt-__VERSI__', DATA = 'mt-data-1';
-const TERAS = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css', 'js/app.js', 'js/util.js', 'js/towns.js', 'js/waktu.js', 'js/solat.js', 'js/kiblat.js', 'js/quran.js', 'js/zikir.js', 'js/lagi.js', 'vendor/solat-lib.js', 'fonts/jakarta.woff2', 'fonts/jakarta-ext.woff2', 'fonts/amiri-quran.woff2', 'icons/sprite.svg', 'icons/icon-192.png', 'data/zones.json', 'data/solat/WLY01.json'];
+const TERAS = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css', 'js/app.js', 'js/util.js', 'js/towns.js', 'js/waktu.js', 'js/solat.js', 'js/muka.js', 'js/kiblat.js', 'js/quran.js', 'js/zikir.js', 'js/lagi.js', 'vendor/solat-lib.js', 'fonts/jakarta.woff2', 'fonts/jakarta-ext.woff2', 'fonts/amiri-quran.woff2', 'icons/sprite.svg', 'icons/icon-192.png', 'data/zones.json', 'data/pilihan.json', 'img/quran.webp', 'data/solat/WLY01.json'];
 addEventListener('install', (e) => e.waitUntil(caches.open(V).then((c) => c.addAll(TERAS.map((u) => new Request(u, { cache: 'reload' })))).then(() => skipWaiting())));
 addEventListener('activate', (e) => e.waitUntil(caches.keys().then((K) => Promise.all(K.filter((k) => k.startsWith('mt-') && k !== V && k !== DATA).map((k) => caches.delete(k)))).then(() => clients.claim())));
 addEventListener('fetch', (e) => {

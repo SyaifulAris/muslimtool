@@ -74,6 +74,40 @@ a.row:hover,button.row:hover{color:var(--ac)}
 .datebar{display:flex;align-items:center;gap:4px;margin-bottom:6px}
 .datebar .g{flex:1;text-align:center;font-weight:600;line-height:1.35}.datebar small{display:block;font-weight:400;color:var(--mut)}
 
+/* muka depan */
+.duo{width:28px;height:28px;fill:currentColor;flex:none;display:block}
+.hero{position:relative;color:#fff;background:var(--l,#0b1c33);overflow:hidden;isolation:isolate;text-shadow:0 1px 8px #020c1c99}
+.hero>img{position:absolute;inset:17% 0 0;width:100%;height:83%;-webkit-mask-image:linear-gradient(transparent,#000 24%);mask-image:linear-gradient(transparent,#000 24%);object-fit:cover;z-index:-2}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#041226cc,#04122680 30%,#0412261a 52%,#04122666 68%,#041226e6)}
+.hero-in{max-width:760px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top,0px)) 18px 16px;min-height:clamp(540px,76svh,680px);display:flex;flex-direction:column}
+.hero .icon-btn{color:#fff}.hero .icon-btn:hover{background:#ffffff26}.hero :focus-visible{outline-color:#fff}
+.jam{display:flex;align-items:flex-end;gap:10px;margin-top:10px;align-self:flex-start;color:#fff}
+#jam{font-size:clamp(5rem,25vw,7.25rem);line-height:.95;font-weight:300;letter-spacing:-.055em;font-variant-numeric:tabular-nums}
+.jam-k{display:flex;flex-direction:column;font-weight:600;line-height:1.25;padding-bottom:.5em;font-size:1.125rem}
+#saat{font-size:1.625rem;font-weight:500;font-variant-numeric:tabular-nums;color:#ffd98a}
+.analog{width:168px;height:168px;display:block;margin:4px 0}
+.hero-tr{margin-top:8px;line-height:1.5}
+.hero-bwh{margin-top:auto}
+.nx{display:flex;align-items:center;gap:12px;font-size:1.25rem;line-height:1.35;margin-bottom:12px}.nx .duo{width:44px;height:44px;color:#ffd98a}.nx .sm{font-size:1rem}.nx b{font-variant-numeric:tabular-nums}
+.sky-next{font-weight:600}
+.lima{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:#06172dad;border-radius:18px;padding:6px;text-shadow:none}
+.lima div{display:flex;flex-direction:column;align-items:center;padding:9px 0 8px;border-radius:13px;font-size:.8125rem;line-height:1.35}
+.lima b{font-size:1rem;font-variant-numeric:tabular-nums}.lima .lalu{opacity:.72}
+.lima .nxt{background:#fff;color:#0b2748}.lima .nxt .duo{color:#b36b00}
+.pintas{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 6px}
+.pintas a{display:flex;flex-direction:column;align-items:center;gap:7px;color:inherit;text-decoration:none;font-size:.875rem;font-weight:500}
+.pintas i{width:58px;height:58px;border-radius:19px;display:grid;place-items:center;color:#fff}.pintas .duo{width:32px;height:32px}
+.pintas a:active i{transform:scale(.94)}
+.dalil{margin-top:28px;border-radius:22px;overflow:hidden;background:var(--sf)}
+.dl-img{position:relative;height:176px;color:#fff;background:#12222c}.dl-img img{width:100%;height:100%;object-fit:cover;display:block}
+.dl-img::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 25%,#04122ae0)}
+.dl-img h2{position:absolute;left:18px;right:18px;bottom:14px;z-index:1;font-size:1.375rem;letter-spacing:-.01em}
+.dl-isi{padding:14px 18px 12px}.dl-isi .seg{background:var(--bg)}.dl-isi .seg button[aria-pressed=true]{background:var(--ac);color:var(--on)}
+.dl-isi .ar{text-align:center;margin:14px 0 6px;font-size:1.625rem}.dl-ms{margin-bottom:10px;max-width:68ch}
+.dl-act{display:flex;align-items:center;gap:6px;margin-top:12px;flex-wrap:wrap}.dl-act .g{flex:1}.dl-act .btn{min-height:44px;padding:8px 14px}.dl-act .btn .ic{width:20px;height:20px}.dl-act .icon-btn{width:40px;margin:0 -3px}
+.wrap .sky{border-radius:18px;padding:14px 12px 0;margin:12px 0 8px}
+.trow>.duo{color:var(--ac)}.trow.minor>.duo{width:22px;height:22px;margin:0 3px;color:var(--mut)}
+
 /* kiblat */
 .dial{width:min(86vw,380px);margin:20px auto 12px;display:block;touch-action:none}
 .dial text{font:700 15px Jakarta,sans-serif;text-anchor:middle;dominant-baseline:central;fill:var(--ink)}
@@ -148,7 +182,9 @@ dialog::backdrop{background:#04121699}
  #player{left:220px;bottom:0}
  dialog{margin:auto;border-radius:16px}
  .wrap{padding-top:28px}
- .sky-time{font-size:5.5rem}
+ #jam{font-size:8.5rem}
+ .hero-in{min-height:620px}
+ .dl-img{height:260px}.pintas{grid-template-columns:repeat(8,1fr)}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media print{#nav,#player,.head button,.noprint{display:none!important}body{padding:0}}

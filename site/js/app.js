@@ -4,6 +4,7 @@ import * as solat from './solat.js';
 import * as kiblat from './kiblat.js';
 import * as quran from './quran.js';
 import * as zikir from './zikir.js';
+import { GAMBAR } from './muka.js';
 import * as lagi from './lagi.js';
 
 const M = [['solat', 'clock', 'Solat'], ['kiblat', 'compass', 'Kiblat'], ['quran', 'book', 'Quran'], ['zikir', 'beads', 'Zikir'], ['lagi', 'grid', 'Lagi']];
@@ -35,7 +36,8 @@ addEventListener('hashchange', laluan);
     const r = await navigator.serviceWorker.register('sw.js').catch(() => null);
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (ada) toast('Versi baharu sedia. Buka semula aplikasi untuk menggunakannya.'); });
     r?.update?.().catch(() => {});
-    navigator.serviceWorker.ready.then(() => setTimeout(() => { if (!store.get('simpanQuran')) quran.muat().then(() => fetch('data/zikir.json')).then(() => store.set('simpanQuran', 1)).catch(() => {}); }, 4000));
+    navigator.serviceWorker.ready.then(() => setTimeout(() => { if (!store.get('simpanQuran')) quran.muat().then(() => fetch('data/zikir.json')).then(() => store.set('simpanQuran', 1)).catch(() => {});
+      if (!store.get('simpanGambar')) Promise.all(Object.keys(GAMBAR).map((g) => fetch(`img/${g}.webp`))).then(() => store.set('simpanGambar', 1)).catch(() => {}); }, 4000));
   }
   navigator.storage?.persist?.().catch(() => {});
 })();

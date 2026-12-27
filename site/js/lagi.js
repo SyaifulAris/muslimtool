@@ -1,6 +1,7 @@
 import { $, $$, esc, icon, store, toast, tarikh, hijriTeks, isoAdd, isoDiff, isoDow, BULAN, pad, simpanFail } from './util.js';
 import * as W from './waktu.js';
 import { jadual, tetapanNotif, pilihLokasi, eksportKalendar } from './solat.js';
+import { kredit } from './muka.js';
 import { pdf, QARI } from './quran.js';
 
 const kepala = (t, b = '#lagi') => `<div class="head"><a class="icon-btn" href="${b}" aria-label="Kembali">${icon('left')}</a><h1>${t}</h1></div>`;
@@ -112,7 +113,7 @@ export function tetapan(root) {
   $$('[data-t]', root).forEach((b) => { b.onclick = () => { store.set('tema', b.dataset.t); if (b.dataset.t === 'auto') delete document.documentElement.dataset.tema; else document.documentElement.dataset.tema = b.dataset.t; semula(); }; });
   $('#t-24', root).onchange = (e) => store.set('jam24', e.target.checked); $('#t-q', root).onchange = (e) => store.set('qari', e.target.value);
   const k = $('#t-k', root); if (k) { k.onchange = () => W.setLokasi({ ...W.lokasi(), kaedah: k.value }); $('#t-h', root).onchange = (e) => W.setLokasi({ ...W.lokasi(), hanafi: e.target.checked }); }
-  const KUNCI = ['lokasi', 'notif', 'jam24', 'qari', 'qsaiz', 'qmod', 'penanda', 'baca', 'rekod', 'qada', 'tasbih', 'tasbihHari', 'zakat', 'tema'];
+  const KUNCI = ['lokasi', 'notif', 'jam24', 'qari', 'qsaiz', 'qmod', 'penanda', 'baca', 'rekod', 'qada', 'tasbih', 'tasbihHari', 'zakat', 'tema', 'dalil', 'dalilPin', 'jamAnalog'];
   $('[data-eks]', root).onclick = () => simpanFail(`muslim-tool-${W.kini().iso}.json`, 'application/json', JSON.stringify({ app: 'muslimtool', v: 1, data: Object.fromEntries(KUNCI.map((x) => [x, store.get(x)]).filter((x) => x[1] != null)) }, null, 1));
   $('#t-im', root).onchange = async (e) => { try { const j = JSON.parse(await e.target.files[0].text()); if (j.app !== 'muslimtool') throw new Error(); KUNCI.forEach((x) => { if (j.data[x] != null) store.set(x, j.data[x]); }); toast('Sandaran dipulihkan'); setTimeout(() => location.reload(), 700); } catch { toast('Fail ini bukan sandaran Muslim Tool'); } };
 }
@@ -122,6 +123,7 @@ export function tentang(root) {
   <section><h2>Waktu solat</h2><p>Jadual rasmi JAKIM e-Solat untuk 60 zon disimpan bersama aplikasi${a ? `, hingga ${tarikh(a, false)}` : ''}, dan dikemas kini setiap bulan. Luar Malaysia, waktu dikira pada peranti mengikut kaedah rantau dan boleh berbeza sedikit daripada jadual masjid tempatan.</p></section>
   <section><h2>Al-Quran</h2><p>Teks Uthmani daripada <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil</a> (CC BY 3.0). Terjemahan Abdullah Muhammad Basmeih daripada <a href="https://quranenc.com/en/browse/malay_basumayyah" target="_blank" rel="noopener">QuranEnc.com</a>, versi 1.0.0. Audio daripada <a href="https://everyayah.com" target="_blank" rel="noopener">EveryAyah</a>. Tiada teks yang diubah.</p></section>
   <section><h2>Privasi</h2><p>Tetapan, penanda, rekod solat dan fail PDF kekal pada peranti anda. Apabila anda mengesan lokasi, koordinat dibundarkan (lebih kurang 1 km) dan dihantar ke api.waktusolat.app untuk mencari zon. Nama bandar luar negara yang dicari dihantar ke Open-Meteo.</p></section>
+  <section><h2>Gambar</h2><p>Semua gambar daripada Wikimedia Commons.</p>${kredit()}</section>
   <section><h2>Kod sumber</h2><p><a href="https://github.com/SyaifulAris/muslimtool" target="_blank" rel="noopener">github.com/SyaifulAris/muslimtool</a>. Idea asal daripada <a href="https://github.com/ihsanmyhealth-art/muslimtool" target="_blank" rel="noopener">ihsanmyhealth-art/muslimtool</a>.</p></section></div></div>`;
 }
 export const HALAMAN = { kalendar, jadual, rekod, zakat, pdf, pasang, tetapan, tentang };

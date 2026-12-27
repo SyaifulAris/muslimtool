@@ -31,7 +31,7 @@ export function jam(min) {
 export function baki(sec) {
   sec = Math.max(0, Math.round(sec));
   const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
-  if (h) return `${h} jam ${m} minit`;
+  if (h) return m ? `${h} jam ${m} minit` : `${h} jam`;
   if (m >= 10) return `${m} minit`;
   return m ? `${m} minit ${s} saat` : `${s} saat`;
 }
