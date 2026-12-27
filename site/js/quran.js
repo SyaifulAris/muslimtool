@@ -63,6 +63,7 @@ function hasil(L, k, ada) {
 
 let io;
 export async function surah(root, s, a) {
+  if (!SU) root.innerHTML = '<div class="wrap"><h1>Al-Quran</h1><p class="mut">Memuatkan surah…</p></div>';
   try { await muat(); } catch { rosak(root); return; }
   s = Math.min(114, Math.max(1, s || 1)); const S = SU[s - 1], n = AR[s - 1].length, mod = store.get('qmod', 'terjemah'), P = new Set(penanda().map(String));
   root.style.setProperty('--qz', store.get('qsaiz', 1));
