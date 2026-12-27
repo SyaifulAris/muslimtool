@@ -1,6 +1,6 @@
 import { $, $$, esc, icon, jam, baki, tarikh, hijriTeks, isoAdd, store, sheet, toast, BULAN, pad, simpanFail, isoDow, HARI } from './util.js';
 import * as W from './waktu.js';
-import { titik } from './towns.js';
+import { titik, TOWNS } from './towns.js';
 
 const LANGIT = { malam: ['#0a1433', '#26346a'], subuh: ['#232a63', '#a4576f'], syuruk: ['#1b5c9c', '#4a90c2'], zohor: ['#0f569b', '#3583bf'], asar: ['#234f85', '#a8682b'], maghrib: ['#2f2461', '#b04a3c'], isyak: ['#0a1433', '#26346a'] };
 let papar = null, timer;
@@ -87,7 +87,9 @@ export function pilihLokasi(done) {
     const zon = () => {
       const k = q.value.trim().toLowerCase();
       const L = W.zones.filter((z) => !k || z.join(' ').toLowerCase().includes(k));
-      res.innerHTML = L.map((z) => `<button class="row" data-z="${z[0]}"><span class="g"><b>${z[0]}, ${esc(z[1])}</b><small>${esc(z[2])}</small></span>${l.zon === z[0] && l.mod === 'zon' ? icon('check') : ''}</button>`).join('') || '<p class="mut" style="padding:16px 0">Tiada zon sepadan. Cuba nama daerah.</p>';
+      const B = k.length > 1 ? TOWNS.filter((t) => t.name.toLowerCase().includes(k)).slice(0, 12) : [];
+      res.innerHTML = (B.map((t, i) => `<button class="row" data-b="${i}"><span class="g"><b>${esc(t.name)}</b><small>Zon ${t.zone}</small></span></button>`).join('') + L.map((z) => `<button class="row" data-z="${z[0]}"><span class="g"><b>${z[0]}, ${esc(z[1])}</b><small>${esc(z[2])}</small></span>${l.zon === z[0] && l.mod === 'zon' ? icon('check') : ''}</button>`).join('')) || (B.length ? '' : '<p class="mut" style="padding:16px 0">Tiada padanan. Cuba nama daerah atau bandar berdekatan.</p>');
+      $$('[data-b]', res).forEach((b) => { b.onclick = () => { const t = B[b.dataset.b]; pilih({ mod: 'zon', zon: t.zone, nama: t.name, lat: t.lat, lon: t.lon }); }; });
       $$('[data-z]', res).forEach((b) => { b.onclick = () => { const z = W.zonInfo(b.dataset.z), n = k && z.daerah.split(/[,&(]/).map((s) => s.trim()).find((s) => s.toLowerCase().includes(k)); pilih({ mod: 'zon', zon: z.kod, nama: n || titik(z.kod).name }); }; });
     };
     const dunia = async () => {
