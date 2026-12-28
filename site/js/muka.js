@@ -1,5 +1,5 @@
 /* Bahagian muka depan: jam sebenar, gambar mengikut waktu, pintasan, ayat dan hadis pilihan */
-import { $, $$, esc, icon, store, sheet, toast, kongsi, jam, pad, isoDiff } from './util.js';
+import { $, $$, esc, icon, store, sheet, toast, kongsi, salin, jam, pad, isoDiff } from './util.js';
 import * as W from './waktu.js';
 
 const CW = 'https://commons.wikimedia.org/wiki/File:';
@@ -62,13 +62,19 @@ export async function dalil(el, iso) {
   const ar = j === 'ayat' ? x.ar.map(([t, n]) => `${t} <span class="mark">\u06DD${String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d])}</span>`).join(' ') : esc(x.ar);
   el.innerHTML = `<div class="dl-img"><img src="img/${j === 'ayat' ? 'quran' : 'hadis'}.webp" alt="${esc(tempat)}" style="object-position:${fokus} 50%" loading="lazy"><h2>${esc(x.t)}</h2></div>
   <div class="dl-isi"><div class="seg">${[['ayat', 'Ayat al-Quran'], ['hadis', 'Hadis']].map(([k, t]) => `<button data-j="${k}" aria-pressed="${k === j}">${t}</button>`).join('')}</div>
-  <p class="ar" lang="ar">${ar}</p><p class="dl-ms">${esc(x.ms)}</p><p class="mut sm">${esc(x.s)}${x.p ? `, daripada ${esc(x.p)}` : '. Terjemahan Basmeih, QuranEnc.com'}</p>${j === 'hadis' ? '<p class="mut sm">Terjemahan hadis menunggu semakan ustaz.</p>' : ''}
-  <div class="dl-act"><button class="btn alt" data-acak>Tukar</button><button class="btn alt" data-pilih>Pilih</button><span class="g"></span>${j === 'ayat' ? `<button class="icon-btn" data-main aria-label="Dengar ayat">${icon('play')}</button><a class="icon-btn" href="#quran/${x.r[0]}/${x.r[1]}" aria-label="Buka surah">${icon('book')}</a>` : ''}<button class="icon-btn ${dipin ? 'on' : ''}" data-pin aria-pressed="${dipin}" aria-label="Kekalkan di muka depan">${icon('i-pin')}</button><button class="icon-btn" data-kongsi aria-label="Kongsi">${icon('share')}</button></div></div>`;
+  <p class="ar" lang="ar">${ar}</p><p class="dl-ms">${esc(x.ms)}</p><p class="mut sm">${j === 'ayat' ? `<a href="#quran/${x.r[0]}/${x.r[1]}">${esc(x.s)}</a>` : esc(x.s)}${x.p ? `, daripada ${esc(x.p)}` : '. Terjemahan Basmeih, QuranEnc.com'}</p>${j === 'hadis' ? '<p class="mut sm">Terjemahan hadis menunggu semakan ustaz.</p>' : ''}
+  <div class="dl-act"><button class="btn alt" data-acak>Tukar</button><button class="btn alt" data-pilih>Pilih</button><span class="g"></span>${j === 'ayat' ? `<button class="icon-btn" data-main aria-label="Dengar ayat">${icon('play')}</button>` : ''}<button class="icon-btn" data-salin aria-label="Salin teks dan terjemahan">${icon('i-salin')}</button><button class="icon-btn ${dipin ? 'on' : ''}" data-pin aria-pressed="${dipin}" aria-label="Kekalkan di muka depan">${icon('i-pin')}</button><button class="icon-btn" data-kongsi aria-label="Kongsi">${icon('share')}</button></div></div>`;
   const semula = () => dalil(el, iso), setPin = (v) => { store.set('dalilPin', { ...store.get('dalilPin', {}), [j]: v }); geser[j] = v == null ? geser[j] : 0; };
   $$('[data-j]', el).forEach((b) => { b.onclick = () => { store.set('dalil', b.dataset.j); semula(); }; });
   $('[data-acak]', el).onclick = () => { geser[j] = idx - hari * 7 + 1 || 1; semula(); };
   $('[data-pin]', el).onclick = () => { if (dipin) { geser[j] = 0; setPin(null); toast('Kembali bertukar setiap hari'); } else { setPin(x.t); toast('Dikekalkan di muka depan'); } semula(); };
-  $('[data-kongsi]', el).onclick = () => kongsi(`${j === 'ayat' ? x.ar.map((a) => a[0]).join(' ') : x.ar}\n\n${x.ms}\n\n${x.s}`);
+  const teks = `${j === 'ayat' ? x.ar.map((a) => a[0]).join(' ') : x.ar}\n\n${x.ms}\n\n${j === 'ayat' ? `(Surah ${x.s}, terjemahan Basmeih, QuranEnc.com)` : `(${x.s}. Terjemahan menunggu semakan ustaz)`}`;
+  $('[data-kongsi]', el).onclick = () => kongsi(teks);
+  $('[data-salin]', el).onclick = async (e) => {
+    const c = e.currentTarget; if (!(await salin(teks))) { toast('Peranti ini tidak membenarkan salinan'); return; }
+    toast(j === 'ayat' ? 'Ayat dan terjemahan disalin' : 'Hadis dan terjemahan disalin'); c.innerHTML = icon('check'); c.classList.add('on');
+    setTimeout(() => { c.innerHTML = icon('i-salin'); c.classList.remove('on'); }, 1800);
+  };
   $('[data-pilih]', el).onclick = () => sheet(j === 'ayat' ? 'Pilih ayat' : 'Pilih hadis', `<p class="mut" style="margin-bottom:8px">Pilihan anda kekal di muka depan sehingga ditukar.</p>${pin != null ? `<button class="row" data-auto>${icon('reset')}<span class="g"><b>Tukar setiap hari</b></span></button>` : ''}${L.map((y, i) => `<button class="row" data-i="${i}"><span class="g"><b>${esc(y.t)}</b><small>${esc(y.s)}</small></span>${y.t === pin ? icon('check') : ''}</button>`).join('')}`, (d) => {
     $$('[data-i]', d).forEach((b) => { b.onclick = () => { setPin(L[b.dataset.i].t); d.close(); semula(); }; });
     const a = $('[data-auto]', d); if (a) a.onclick = () => { geser[j] = 0; setPin(null); d.close(); semula(); };

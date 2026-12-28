@@ -55,7 +55,16 @@ export function sheet(title, html, bind) {
 export async function kongsi(text, title = 'Muslim Tool') {
   if (window.MTNative?.kongsi) { window.MTNative.kongsi(text); return; }
   if (navigator.share) { try { await navigator.share({ title, text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-  try { await navigator.clipboard.writeText(text); toast('Teks disalin'); } catch { toast('Peranti ini tidak membenarkan salinan'); }
+  if (await salin(text)) toast('Teks disalin'); else toast('Peranti ini tidak membenarkan salinan');
+}
+
+/* Salin teks; cara lama digunakan jika pelayar menyekat papan klip moden */
+export async function salin(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch { /* cuba cara lama */ }
+  const fokus = document.activeElement, t = document.createElement('textarea'); t.value = text; t.readOnly = true; t.style.cssText = 'position:fixed;top:0;opacity:0;font-size:16px';
+  document.body.append(t); t.select(); t.setSelectionRange(0, text.length);
+  let ok = false; try { ok = document.execCommand('copy'); } catch { /* tidak disokong */ }
+  t.remove(); fokus?.focus?.({ preventScroll: true }); return ok;
 }
 
 export async function simpanFail(name, type, data) {
